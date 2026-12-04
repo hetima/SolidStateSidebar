@@ -201,7 +201,7 @@
   </data>
 
   <data name="CPUFanLabel" xml:space="preserve">
-    <value> Fan</value>
+    <value>Fan</value>
     <comment>Short label for CPU fan metric</comment>
   </data>
 
@@ -306,7 +306,7 @@
   </data>
 
   <data name="GPUFanLabel" xml:space="preserve">
-    <value>    </value>
+    <value>Fan</value>
     <comment>Short label for GPU voltage metric</comment>
   </data>
 
