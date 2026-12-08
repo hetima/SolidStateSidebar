@@ -530,4 +530,7 @@
   <data name="AiUsage" xml:space="preserve">
     <value>KI-Nutzung</value>
   </data>
+  <data name="SettingsResetTimeHidden" xml:space="preserve">
+    <value>Ausgeblendet</value>
+  </data>
 </root>

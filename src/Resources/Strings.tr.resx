@@ -1255,4 +1255,7 @@
   <data name="AiUsage" xml:space="preserve">
     <value>Yapay zekâ kullanımı</value>
   </data>
+  <data name="SettingsResetTimeHidden" xml:space="preserve">
+    <value>Gizli</value>
+  </data>
 </root>

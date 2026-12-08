@@ -3,7 +3,6 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using SSS.Core;
-using CoreSettings = SSS.Core.Settings;
 
 namespace SSS.Module.AiMonitor
 {
@@ -32,14 +31,6 @@ namespace SSS.Module.AiMonitor
             // NoIcon/None のときアイコン非表示
             IconImage.Visibility = (style == SectionHeaderStyle.NoIcon || style == SectionHeaderStyle.None)
                 ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
-
-            // Small のときはアイコンサイズを小さくする
-            if (style == SectionHeaderStyle.Small)
-            {
-                double sz = CoreSettings.Instance.SmallIconSize;
-                IconImage.Width = sz;
-                IconImage.Height = sz;
-            }
         }
 
         private void RefreshButton_Click(object sender, RoutedEventArgs e)

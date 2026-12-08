@@ -40,6 +40,12 @@ namespace SSS {
             }
         }
 
+        public static string SettingsResetTimeHidden {
+            get {
+                return ResourceManager.GetString("SettingsResetTimeHidden", resourceCulture);
+            }
+        }
+
         public static string AppName {
             get {
                 return ResourceManager.GetString("AppName", resourceCulture);

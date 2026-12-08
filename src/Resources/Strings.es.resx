@@ -1255,4 +1255,7 @@
   <data name="AiUsage" xml:space="preserve">
     <value>Uso de IA</value>
   </data>
+  <data name="SettingsResetTimeHidden" xml:space="preserve">
+    <value>Oculto</value>
+  </data>
 </root>

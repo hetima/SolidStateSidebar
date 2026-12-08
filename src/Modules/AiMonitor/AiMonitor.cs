@@ -87,6 +87,10 @@ namespace SSS.Module.AiMonitor
             _shortDisplay = shortDisplay;
             _longDisplay  = longDisplay;
 
+            // 先頭が 5h 行、2 番目が 1w 行
+            Metric(0).IsVisible = shortDisplay != ResetTimeDisplay.Hidden;
+            Metric(1).IsVisible = longDisplay  != ResetTimeDisplay.Hidden;
+
             _timer?.Dispose();
 
             int ms = interval switch

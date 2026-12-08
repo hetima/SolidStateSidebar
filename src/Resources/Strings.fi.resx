@@ -1255,4 +1255,7 @@
   <data name="AiUsage" xml:space="preserve">
     <value>Tekoälyn käyttö</value>
   </data>
+  <data name="SettingsResetTimeHidden" xml:space="preserve">
+    <value>Piilotettu</value>
+  </data>
 </root>

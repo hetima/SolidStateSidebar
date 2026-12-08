@@ -72,7 +72,8 @@ namespace SSS.Core
     public enum ResetTimeDisplay : byte
     {
         Countdown,
-        Absolute
+        Absolute,
+        Hidden
     }
 
     public enum AutoRefreshInterval : byte

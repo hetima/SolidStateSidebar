@@ -71,7 +71,7 @@ Modules/XxxMonitor/
   - **ClaudeAiMonitor:** `~/.claude/.credentials.json` の OAuth トークンで `api.anthropic.com/api/oauth/usage` を叩き、5h/1w の使用率とリセット時刻を表示。トークン期限切れ時は自動リフレッシュし credentials.json に書き戻す。
   - **CodexAiMonitor:** `~/.codex/auth.json` の access_token で `chatgpt.com/backend-api/wham/usage` を叩く。トークンリフレッシュは未実装（読み取りのみ）。
   - **GeminiAiMonitor:** 公式 Antigravity CLI の `agy usage --json` を実行して Gemini の週次枠・5h 枠を表示（枠がないプランでは "-"）。Google の認証情報は読まない。本アプリは管理者権限で動くため、`agy` は必ず `Utilities/UnelevatedProcess.cs` で昇格を外して起動する。JSON 形式は非公開仕様。
-- いずれも `AutoRefreshInterval`（Manual/1min/5min/10min）のタイマー駆動で、ハードウェアセンサー系の更新ループとは独立。表示は `ResetTimeDisplay`（Countdown/Absolute）で切替。セクションアイコンは埋め込み SVG（`ai.svg`/`claude.svg`/`codex.svg`/`gemini.svg`）を `EmbeddedSvg.Extract` で LocalAppData に展開して使用。
+- いずれも `AutoRefreshInterval`（Manual/1min/5min/10min）のタイマー駆動で、ハードウェアセンサー系の更新ループとは独立。表示は `ResetTimeDisplay`（Countdown/Absolute/Hidden、Hidden はその行を非表示）で切替。セクションアイコンは埋め込み SVG（`ai.svg`/`claude.svg`/`codex.svg`/`gemini.svg`）を `EmbeddedSvg.Extract` で LocalAppData に展開して使用。
 
 ### MVVM パターン
 

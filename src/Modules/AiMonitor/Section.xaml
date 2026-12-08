@@ -8,13 +8,44 @@
              mc:Ignorable="d">
     <UserControl.Resources>
         <conv:MetricLabelConverter x:Key="MetricLabelConverter" />
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
     </UserControl.Resources>
     <StackPanel Style="{StaticResource GroupPanel}">
         <!-- カスタムヘッダー：アイコン + ラベル + 更新ボタン -->
-        <StackPanel x:Name="HeaderPanel" Style="{StaticResource ModuleTitle}">
-            <Image x:Name="IconImage" Source="{Binding Path=SvgImageSource, Mode=OneWay}" Style="{StaticResource AppIconImage}" />
-            <Label Content="{Binding Path=Title, Mode=OneWay}" Style="{StaticResource AppTitle}"
-                   Foreground="{Binding Source={x:Static core:Settings.Instance}, Path=FontColor, Mode=OneWay}" />
+        <!-- Small のときの余白・アイコン・文字サイズは Views/Components/ModuleHeader.xaml と揃える -->
+        <StackPanel x:Name="HeaderPanel">
+            <StackPanel.Style>
+                <Style TargetType="StackPanel" BasedOn="{StaticResource ModuleTitle}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Path=SectionHeaderStyle, Mode=OneWay}" Value="Small">
+                            <Setter Property="Margin" Value="0,0,0,4" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </StackPanel.Style>
+            <Image x:Name="IconImage" Source="{Binding Path=SvgImageSource, Mode=OneWay}">
+                <Image.Style>
+                    <Style TargetType="Image" BasedOn="{StaticResource AppIconImage}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Path=SectionHeaderStyle, Mode=OneWay}" Value="Small">
+                                <Setter Property="Width" Value="{Binding Source={x:Static core:Settings.Instance}, Path=SmallIconSize, Mode=OneWay}" />
+                                <Setter Property="Height" Value="{Binding Source={x:Static core:Settings.Instance}, Path=SmallIconSize, Mode=OneWay}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Image.Style>
+            </Image>
+            <Label Content="{Binding Path=Title, Mode=OneWay}">
+                <Label.Style>
+                    <Style TargetType="Label" BasedOn="{StaticResource AppTitle}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Path=SectionHeaderStyle, Mode=OneWay}" Value="Small">
+                                <Setter Property="FontSize" Value="{Binding Source={x:Static core:Settings.Instance}, Path=FontSize, Mode=OneWay}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Label.Style>
+            </Label>
             <Button x:Name="RefreshButton" Click="RefreshButton_Click"
                     Style="{StaticResource IconButton}"
                     Width="14" Height="14" Margin="6,0,0,0"
@@ -49,7 +80,8 @@
                         <ItemsControl ItemsSource="{Binding Path=Metrics, Mode=OneWay}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type core:iMetric}">
-                                    <DockPanel Style="{StaticResource MetricPanel}">
+                                    <DockPanel Style="{StaticResource MetricPanel}"
+                                               Visibility="{Binding Path=IsVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                                         <TextBlock Text="{Binding Path=Label, Mode=OneWay, Converter={StaticResource MetricLabelConverter}}" Style="{StaticResource MetricLabel}" />
                                         <TextBlock Text="{Binding Path=Text, Mode=OneWay}" Style="{StaticResource MetricValue}" />
                                     </DockPanel>

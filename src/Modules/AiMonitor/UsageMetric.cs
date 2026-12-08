@@ -13,6 +13,15 @@ namespace SSS.Module.AiMonitor
 
         public override bool IsNumeric => false;
 
+        private bool _isVisible = true;
+
+        /// <summary>設定で "Hidden" を選んだ行は表示しない</summary>
+        public bool IsVisible
+        {
+            get => _isVisible;
+            set => SetProperty(ref _isVisible, value);
+        }
+
         public override void Update() { }
 
         public void SetText(string? value) => Text = value;

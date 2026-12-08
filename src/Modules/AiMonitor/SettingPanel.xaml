@@ -27,6 +27,7 @@
         <x:Array x:Key="ResetTimeDisplayItems" Type="core:ResetTimeDisplay">
             <core:ResetTimeDisplay>Countdown</core:ResetTimeDisplay>
             <core:ResetTimeDisplay>Absolute</core:ResetTimeDisplay>
+            <core:ResetTimeDisplay>Hidden</core:ResetTimeDisplay>
         </x:Array>
 
         <x:Array x:Key="AutoRefreshItems" Type="core:AutoRefreshInterval">
