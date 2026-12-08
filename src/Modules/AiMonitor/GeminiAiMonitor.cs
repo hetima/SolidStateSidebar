@@ -5,20 +5,19 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using SSS.Core;
-using SSS.Module.UsageMonitor;
 using SSS.Utilities;
 
-namespace SSS.Module.GeminiMonitor
+namespace SSS.Module.AiMonitor
 {
     /// <summary>
     /// 公式の Antigravity CLI（agy usage --json）から Gemini の使用量を取得する。
     /// 本アプリは Google の認証情報を読まず、API も直接呼ばない。
     /// </summary>
-    public class GeminiMonitor : UsageMonitorBase
+    public class GeminiAiMonitor : AiMonitor
     {
         private static readonly SemaphoreSlim _lock = new(1, 1);
 
-        public GeminiMonitor() : base("gemini", "Gemini", "gemini.svg")
+        public GeminiAiMonitor(string name) : base("gemini", name, "gemini.svg")
         {
             Metrics =
             [
@@ -100,7 +99,6 @@ namespace SSS.Module.GeminiMonitor
             return FormatUsage((1 - remaining) * 100, resetAt, isWeekly, display);
         }
 
-        public static iMonitor[] GetInstances()
-            => [new GeminiMonitor()];
+        public static bool IsAvailable() => FindAgy() != null;
     }
 }

@@ -1,6 +1,6 @@
 using SSS.Core;
 
-namespace SSS.Module.UsageMonitor
+namespace SSS.Module.AiMonitor
 {
     /// <summary>外部サービスの使用量を表示するテキストメトリクス</summary>
     public class UsageMetric : BaseMetric

@@ -156,6 +156,10 @@ SidebarDiagnostics フォーク由来の技術的負債を段階的に解消す�
 
 ---
 
+**追記:** その後、Claude / Codex / Gemini は単一モジュール `Modules/AiMonitor/` に統合した（上記の `UsageMonitor/` は廃止。設定キーは `"AiMonitor"` に移行）。
+
+---
+
 ## Phase 6: 層の依存関係是正（2日・要設計判断）
 
 挙動を変えずに依存の向きを直す。一番「リファクタリングらしい」フェーズ。

@@ -34,6 +34,12 @@ namespace SSS {
             }
         }
 
+        public static string AiUsage {
+            get {
+                return ResourceManager.GetString("AiUsage", resourceCulture);
+            }
+        }
+
         public static string AppName {
             get {
                 return ResourceManager.GetString("AppName", resourceCulture);

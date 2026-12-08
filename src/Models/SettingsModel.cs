@@ -101,6 +101,7 @@ namespace SSS.Models
                         SSS.Module.NetworkMonitor.Data => MonitorType.Network,
                         SSS.Module.TimeMonitor.Data => MonitorType.Time,
                         SSS.Module.WindowMonitor.Data => MonitorType.Window,
+                        SSS.Module.AiMonitor.Data => MonitorType.AI,
                         _ => null
                     };
 
@@ -264,9 +265,7 @@ namespace SSS.Models
                         SSS.Module.NetworkMonitor.Data => "NetworkMonitor",
                         SSS.Module.TimeMonitor.Data => "TimeMonitor",
                         SSS.Module.WindowMonitor.Data => "WindowMonitor",
-                        SSS.Module.ClaudeMonitor.Data => "ClaudeMonitor",
-                        SSS.Module.CodexMonitor.Data => "CodexMonitor",
-                        SSS.Module.GeminiMonitor.Data => "GeminiMonitor",
+                        SSS.Module.AiMonitor.Data => "AiMonitor",
                         _ => throw new InvalidOperationException("Unknown module data type")
                     }, m
                 ))

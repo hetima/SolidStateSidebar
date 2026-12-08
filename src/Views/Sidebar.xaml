@@ -16,7 +16,7 @@
         xmlns:netSection="clr-namespace:SSS.Module.NetworkMonitor"
         xmlns:timeSection="clr-namespace:SSS.Module.TimeMonitor"
         xmlns:windowSection="clr-namespace:SSS.Module.WindowMonitor"
-        xmlns:usageSection="clr-namespace:SSS.Module.UsageMonitor"
+        xmlns:aiSection="clr-namespace:SSS.Module.AiMonitor"
         mc:Ignorable="d"
         Loaded="Window_Loaded"
         StateChanged="Window_StateChanged"
@@ -115,8 +115,8 @@
                             <DataTemplate x:Key="WindowSectionTemplate">
                                 <windowSection:Section />
                             </DataTemplate>
-                            <DataTemplate x:Key="UsageSectionTemplate">
-                                <usageSection:Section />
+                            <DataTemplate x:Key="AiSectionTemplate">
+                                <aiSection:Section />
                             </DataTemplate>
                         </ItemsControl.Resources>
                         <ItemsControl.ItemTemplateSelector>
@@ -128,7 +128,7 @@
                                 NetworkTemplate="{StaticResource NetworkSectionTemplate}"
                                 TimeTemplate="{StaticResource TimeSectionTemplate}"
                                 WindowTemplate="{StaticResource WindowSectionTemplate}"
-                                UsageTemplate="{StaticResource UsageSectionTemplate}" />
+                                AiTemplate="{StaticResource AiSectionTemplate}" />
                         </ItemsControl.ItemTemplateSelector>
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>

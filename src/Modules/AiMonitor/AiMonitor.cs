@@ -1,31 +1,77 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Media;
 using SSS.Core;
+using SSS.Utilities;
+using SVGImage.SVG;
 
-namespace SSS.Module.UsageMonitor
+namespace SSS.Module.AiMonitor
 {
     /// <summary>
-    /// 有料プラン使用量モニターの共通基盤。更新タイマーと表示整形を持つ。
+    /// AI サービスの有料プラン使用量モニター。ドライブモニターと同じく、この PC で検出した
+    /// サービスごとに 1 インスタンスを生成する。更新タイマーと表示整形はここで持ち、
     /// 派生クラスは <see cref="RefreshAsync"/> で取得とメトリクス反映だけを行う。
     /// </summary>
-    public abstract class UsageMonitorBase : BaseMonitor
+    public abstract class AiMonitor : BaseMonitor
     {
+        /// <summary>対応サービス。追加するときは派生クラスを作ってここに 1 行足す。</summary>
+        private static readonly (string Id, string Name, Func<bool> IsAvailable, Func<string, bool, AiMonitor> Create)[] Services =
+        [
+            ("claude", "Claude", ClaudeAiMonitor.IsAvailable, (name, _) => new ClaudeAiMonitor(name)),
+            ("codex",  "Codex",  CodexAiMonitor.IsAvailable,  (name, showResetCredits) => new CodexAiMonitor(name, showResetCredits)),
+            ("gemini", "Gemini", GeminiAiMonitor.IsAvailable, (name, _) => new GeminiAiMonitor(name)),
+        ];
+
+        /// <summary>この PC で使えるサービス。ローカルのファイルだけで判定する（通信や CLI 実行はしない）。</summary>
+        public static IEnumerable<HardwareConfig> GetHardware()
+            => Services.Where(s => s.IsAvailable())
+                .Select(s => new HardwareConfig() { ID = s.Id, Name = s.Name, ActualName = s.Name })
+                .ToArray();
+
+        public static iMonitor[] GetInstances(HardwareConfig[] hardwareConfig, bool showResetCredits)
+        {
+            return (
+                from hw in GetHardware()
+                join c in hardwareConfig on hw.ID equals c.ID into merged
+                from n in merged.DefaultIfEmpty(hw).Select(n => { n.ActualName = hw.ActualName; return n; })
+                where n.Enabled
+                orderby n.Order descending
+                select Services.First(s => s.Id == hw.ID).Create(n.Name ?? n.ActualName!, showResetCredits)
+                ).ToArray();
+        }
+
         protected static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
 
         private Timer? _timer;
         private ResetTimeDisplay _shortDisplay = ResetTimeDisplay.Countdown;
         private ResetTimeDisplay _longDisplay  = ResetTimeDisplay.Countdown;
 
-        protected UsageMonitorBase(string id, string name, string iconResource) : base(id, name, false)
+        protected AiMonitor(string id, string name, string iconResource) : base(id, name, true)
         {
             IconResource = iconResource;
         }
 
-        /// <summary>セクションヘッダーに表示する埋め込み SVG のファイル名</summary>
+        /// <summary>サービス名の横に表示する埋め込み SVG のファイル名</summary>
         public string IconResource { get; }
+
+        private ImageSource? _icon;
+
+        public ImageSource? Icon => _icon ??= LoadIcon(IconResource);
+
+        private static ImageSource? LoadIcon(string resource)
+        {
+            var render = new SVGRender();
+            Color color = Core.Settings.Instance.FontColorColor;
+            render.OverrideColor = color;
+            render.OverrideFillColor = color;
+            DrawingGroup? drawing = render.LoadDrawing(EmbeddedSvg.Extract(resource, resource));
+            return drawing == null ? null : new DrawingImage(drawing);
+        }
 
         protected override void Dispose(bool disposing)
         {

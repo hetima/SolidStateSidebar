@@ -1252,4 +1252,7 @@
     <value>Display the expiration date of the reset credit.</value>
   </data>
 
+  <data name="AiUsage" xml:space="preserve">
+    <value>Использование ИИ</value>
+  </data>
 </root>

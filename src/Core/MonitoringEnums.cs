@@ -12,9 +12,7 @@ namespace SSS.Core
         Network,
         Time,
         Window,
-        Claude,
-        Codex,
-        Gemini
+        AI
     }
 
     [Serializable]

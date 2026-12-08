@@ -72,6 +72,7 @@
     <Resource Include="src/Resources/Settings.ico" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="src/Resources/ai.svg" />
     <EmbeddedResource Include="src/Resources/claude.svg" />
     <EmbeddedResource Include="src/Resources/codex.svg" />
     <EmbeddedResource Include="src/Resources/gemini.svg" />

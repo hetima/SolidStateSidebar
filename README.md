@@ -8,7 +8,7 @@ This is currently under development.
 ### Features
 - Monitors CPU, RAM, GPU, network, and logical drives
 - Window monitor to list and select preferred application windows
-- Claude, Codex and Gemini usage monitor
+- AI usage monitor for Claude, Codex and Gemini plans (detects which ones you use)
 - Allows for lots of customization.
 
 
@@ -48,7 +48,7 @@ winget install Microsoft.DotNet.DesktopRuntime.9
 winget install namazso.PawnIO
 ```
 
-The Gemini monitor shows your Google Antigravity quota. It needs the [Antigravity CLI](https://antigravity.google/docs/getting-started/) (`agy` 1.5.22 or later), signed in with your Google account.
+The AI Usage monitor shows each service it finds on your PC: Claude (signed in with Claude Code), Codex (signed in with Codex CLI) and Gemini. Gemini shows your Google Antigravity quota and needs the [Antigravity CLI](https://antigravity.google/docs/getting-started/) (`agy` 1.5.22 or later), signed in with your Google account.
 
 You can create your own icon themes. Just place a set of SVG files in the `C:\Users\<YOURNAME>\AppData\Local\SolidStateSidebar\IconThemes` folder. Please refer to the `Default` folder there for the file names.
 

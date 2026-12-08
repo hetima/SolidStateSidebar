@@ -6,11 +6,10 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Threading.Tasks;
 using SSS.Core;
-using SSS.Module.UsageMonitor;
 
-namespace SSS.Module.CodexMonitor
+namespace SSS.Module.AiMonitor
 {
-    public class CodexMonitor : UsageMonitorBase
+    public class CodexAiMonitor : AiMonitor
     {
         private static readonly string AuthPath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
@@ -19,7 +18,7 @@ namespace SSS.Module.CodexMonitor
         private const string UsageEndpoint = "https://chatgpt.com/backend-api/wham/usage";
         private const string CreditsEndpoint = "https://chatgpt.com/backend-api/wham/rate-limit-reset-credits";
 
-        public CodexMonitor(bool showResetCredits) : base("codex", "Codex", "codex.svg")
+        public CodexAiMonitor(string name, bool showResetCredits) : base("codex", name, "codex.svg")
         {
             var metrics = new System.Collections.Generic.List<iMetric>
             {
@@ -148,7 +147,6 @@ namespace SSS.Module.CodexMonitor
             catch (Exception ex) { Debug.WriteLine(ex); return null; }
         }
 
-        public static iMonitor[] GetInstances(bool showResetCredits = false)
-            => [new CodexMonitor(showResetCredits)];
+        public static bool IsAvailable() => !string.IsNullOrEmpty(TryGetAccessToken());
     }
 }

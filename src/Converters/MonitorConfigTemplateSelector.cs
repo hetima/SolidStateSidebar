@@ -7,9 +7,7 @@ using HdData = SSS.Module.HdMonitor.Data;
 using NetData = SSS.Module.NetworkMonitor.Data;
 using TimeData = SSS.Module.TimeMonitor.Data;
 using WindowData = SSS.Module.WindowMonitor.Data;
-using ClaudeData = SSS.Module.ClaudeMonitor.Data;
-using CodexData = SSS.Module.CodexMonitor.Data;
-using GeminiData = SSS.Module.GeminiMonitor.Data;
+using AiData = SSS.Module.AiMonitor.Data;
 
 namespace SSS.Converters
 {
@@ -29,11 +27,7 @@ namespace SSS.Converters
 
         public DataTemplate? WindowTemplate { get; set; }
 
-        public DataTemplate? ClaudeTemplate { get; set; }
-
-        public DataTemplate? CodexTemplate { get; set; }
-
-        public DataTemplate? GeminiTemplate { get; set; }
+        public DataTemplate? AiTemplate { get; set; }
 
         public override DataTemplate? SelectTemplate(object item, DependencyObject container)
         {
@@ -46,9 +40,7 @@ namespace SSS.Converters
                 NetData => NetworkTemplate,
                 TimeData => TimeTemplate,
                 WindowData => WindowTemplate,
-                ClaudeData => ClaudeTemplate,
-                CodexData => CodexTemplate,
-                GeminiData => GeminiTemplate,
+                AiData => AiTemplate,
                 _ => base.SelectTemplate(item, container)
             };
         }

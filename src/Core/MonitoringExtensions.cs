@@ -69,6 +69,9 @@ namespace SSS.Core
                 case MonitorType.Window:
                     return Strings.Window;
 
+                case MonitorType.AI:
+                    return Strings.AiUsage;
+
                 default:
                     return "???";
             }

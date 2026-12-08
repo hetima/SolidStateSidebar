@@ -19,7 +19,7 @@ namespace SSS.Converters
 
         public DataTemplate? WindowTemplate { get; set; }
 
-        public DataTemplate? UsageTemplate { get; set; }
+        public DataTemplate? AiTemplate { get; set; }
 
         public override DataTemplate? SelectTemplate(object item, DependencyObject container)
         {
@@ -34,7 +34,7 @@ namespace SSS.Converters
                     Core.MonitorType.Network => NetworkTemplate,
                     Core.MonitorType.Time => TimeTemplate,
                     Core.MonitorType.Window => WindowTemplate,
-                    Core.MonitorType.Claude or Core.MonitorType.Codex or Core.MonitorType.Gemini => UsageTemplate,
+                    Core.MonitorType.AI => AiTemplate,
                     _ => null
                 };
             }

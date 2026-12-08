@@ -1,6 +1,6 @@
 using System.Windows.Controls;
 
-namespace SSS.Module.GeminiMonitor
+namespace SSS.Module.AiMonitor
 {
     public partial class SettingPanel : UserControl
     {

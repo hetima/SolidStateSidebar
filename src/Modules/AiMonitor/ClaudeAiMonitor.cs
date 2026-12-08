@@ -9,11 +9,10 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using SSS.Core;
-using SSS.Module.UsageMonitor;
 
-namespace SSS.Module.ClaudeMonitor
+namespace SSS.Module.AiMonitor
 {
-    public class ClaudeMonitor : UsageMonitorBase
+    public class ClaudeAiMonitor : AiMonitor
     {
         private static readonly string CredentialsPath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
@@ -26,7 +25,7 @@ namespace SSS.Module.ClaudeMonitor
 
         private static readonly SemaphoreSlim _lock = new(1, 1);
 
-        public ClaudeMonitor() : base("claude", "Claude", "claude.svg")
+        public ClaudeAiMonitor(string name) : base("claude", name, "claude.svg")
         {
             Metrics =
             [
@@ -155,8 +154,19 @@ namespace SSS.Module.ClaudeMonitor
             catch (Exception ex) { Debug.WriteLine(ex); return null; }
         }
 
-        public static iMonitor[] GetInstances()
-            => [new ClaudeMonitor()];
+        /// <summary>保存済みのアクセストークンがあるか（期限は問わない。更新時に再取得する）</summary>
+        public static bool IsAvailable()
+        {
+            try
+            {
+                if (!File.Exists(CredentialsPath)) return false;
+                using var doc = JsonDocument.Parse(File.ReadAllText(CredentialsPath));
+                return doc.RootElement.TryGetProperty("claudeAiOauth", out var oauth) &&
+                       oauth.TryGetProperty("accessToken", out var token) &&
+                       !string.IsNullOrEmpty(token.GetString());
+            }
+            catch (Exception ex) { Debug.WriteLine(ex); return false; }
+        }
 
         private record RefreshResult(string AccessToken, long ExpiresAt, string? RefreshToken);
     }

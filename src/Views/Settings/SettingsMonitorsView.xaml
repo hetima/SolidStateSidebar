@@ -14,9 +14,7 @@
              xmlns:moduleNet="clr-namespace:SSS.Module.NetworkMonitor"
              xmlns:moduleTime="clr-namespace:SSS.Module.TimeMonitor"
              xmlns:moduleWindow="clr-namespace:SSS.Module.WindowMonitor"
-             xmlns:moduleClaude="clr-namespace:SSS.Module.ClaudeMonitor"
-             xmlns:moduleCodex="clr-namespace:SSS.Module.CodexMonitor"
-             xmlns:moduleGemini="clr-namespace:SSS.Module.GeminiMonitor"
+             xmlns:moduleAi="clr-namespace:SSS.Module.AiMonitor"
              mc:Ignorable="d">
     <UserControl.Resources>
         <!-- Monitor-specific setting panel DataTemplates -->
@@ -41,14 +39,8 @@
         <DataTemplate x:Key="WindowSettingsTemplate">
             <moduleWindow:SettingPanel />
         </DataTemplate>
-        <DataTemplate x:Key="ClaudeSettingsTemplate">
-            <moduleClaude:SettingPanel />
-        </DataTemplate>
-        <DataTemplate x:Key="CodexSettingsTemplate">
-            <moduleCodex:SettingPanel />
-        </DataTemplate>
-        <DataTemplate x:Key="GeminiSettingsTemplate">
-            <moduleGemini:SettingPanel />
+        <DataTemplate x:Key="AiSettingsTemplate">
+            <moduleAi:SettingPanel />
         </DataTemplate>
 
         <conv:MonitorConfigTemplateSelector x:Key="MonitorConfigTemplateSelector"
@@ -59,9 +51,7 @@
             NetworkTemplate="{StaticResource NetworkSettingsTemplate}"
             TimeTemplate="{StaticResource TimeSettingsTemplate}"
             WindowTemplate="{StaticResource WindowSettingsTemplate}"
-            ClaudeTemplate="{StaticResource ClaudeSettingsTemplate}"
-            CodexTemplate="{StaticResource CodexSettingsTemplate}"
-            GeminiTemplate="{StaticResource GeminiSettingsTemplate}" />
+            AiTemplate="{StaticResource AiSettingsTemplate}" />
     </UserControl.Resources>
     <StackPanel Style="{StaticResource VerticalPanel}">
         <StackPanel Style="{StaticResource SettingTitle}">
