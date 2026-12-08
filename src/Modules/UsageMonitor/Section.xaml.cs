@@ -9,7 +9,7 @@ using SSS.Core;
 using SSS.Utilities;
 using CoreSettings = SSS.Core.Settings;
 
-namespace SSS.Module.CodexMonitor
+namespace SSS.Module.UsageMonitor
 {
     public partial class Section : UserControl
     {
@@ -24,7 +24,7 @@ namespace SSS.Module.CodexMonitor
             if (e.NewValue is not MonitorPanel panel) return;
 
             // 自動更新開始（初回取得含む）
-            foreach (var monitor in panel.Monitors.OfType<CodexMonitor>())
+            foreach (var monitor in panel.Monitors.OfType<UsageMonitorBase>())
                 monitor.StartAutoRefresh(panel.AutoRefresh, panel.ShortResetDisplay, panel.LongResetDisplay);
 
             var style = panel.SectionHeaderStyle;
@@ -47,8 +47,9 @@ namespace SSS.Module.CodexMonitor
                     IconImage.Height = sz;
                 }
 
-                string svgPath = EmbeddedSvg.Extract("codex.svg", "codex.svg");
-                LoadSvgIcon(svgPath);
+                var icon = panel.Monitors.OfType<UsageMonitorBase>().FirstOrDefault()?.IconResource;
+                if (icon != null)
+                    LoadSvgIcon(EmbeddedSvg.Extract(icon, icon));
             }
         }
 
@@ -67,7 +68,7 @@ namespace SSS.Module.CodexMonitor
         private void RefreshButton_Click(object sender, RoutedEventArgs e)
         {
             if (DataContext is not MonitorPanel panel) return;
-            foreach (var monitor in panel.Monitors.OfType<CodexMonitor>())
+            foreach (var monitor in panel.Monitors.OfType<UsageMonitorBase>())
                 monitor.ManualRefresh(panel.ShortResetDisplay, panel.LongResetDisplay);
         }
     }

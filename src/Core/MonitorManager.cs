@@ -10,6 +10,7 @@ using TimeData = SSS.Module.TimeMonitor.Data;
 using WindowData = SSS.Module.WindowMonitor.Data;
 using ClaudeData = SSS.Module.ClaudeMonitor.Data;
 using CodexData = SSS.Module.CodexMonitor.Data;
+using UsageModuleData = SSS.Module.UsageMonitor.UsageModuleData;
 
 namespace SSS.Core
 {
@@ -293,30 +294,17 @@ namespace SSS.Core
         }
 
         private MonitorPanel ClaudePanel(IModuleData data)
-        {
-            var d = (ClaudeData)data;
-            var panel = new MonitorPanel(
-                MonitorType.Claude,
-                "Claude",
-                null,
-                SSS.Module.ClaudeMonitor.ClaudeMonitor.GetInstances()
-                );
-            panel.SectionHeaderStyle = d.SectionHeaderStyle;
-            panel.ShortResetDisplay   = d.ShortResetDisplay;
-            panel.LongResetDisplay    = d.LongResetDisplay;
-            panel.AutoRefresh         = d.AutoRefresh;
-            return panel;
-        }
+            => UsagePanel(MonitorType.Claude, (ClaudeData)data, SSS.Module.ClaudeMonitor.ClaudeMonitor.GetInstances());
 
         private MonitorPanel CodexPanel(IModuleData data)
         {
             var d = (CodexData)data;
-            var panel = new MonitorPanel(
-                MonitorType.Codex,
-                "Codex",
-                null,
-                SSS.Module.CodexMonitor.CodexMonitor.GetInstances(d.ShowResetCredits)
-                );
+            return UsagePanel(MonitorType.Codex, d, SSS.Module.CodexMonitor.CodexMonitor.GetInstances(d.ShowResetCredits));
+        }
+
+        private static MonitorPanel UsagePanel(MonitorType type, UsageModuleData d, iMonitor[] monitors)
+        {
+            var panel = new MonitorPanel(type, d.Name, null, monitors);
             panel.SectionHeaderStyle = d.SectionHeaderStyle;
             panel.ShortResetDisplay   = d.ShortResetDisplay;
             panel.LongResetDisplay    = d.LongResetDisplay;

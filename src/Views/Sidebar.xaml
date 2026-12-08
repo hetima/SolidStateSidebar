@@ -16,8 +16,7 @@
         xmlns:netSection="clr-namespace:SSS.Module.NetworkMonitor"
         xmlns:timeSection="clr-namespace:SSS.Module.TimeMonitor"
         xmlns:windowSection="clr-namespace:SSS.Module.WindowMonitor"
-        xmlns:claudeSection="clr-namespace:SSS.Module.ClaudeMonitor"
-        xmlns:codexSection="clr-namespace:SSS.Module.CodexMonitor"
+        xmlns:usageSection="clr-namespace:SSS.Module.UsageMonitor"
         mc:Ignorable="d"
         Loaded="Window_Loaded"
         StateChanged="Window_StateChanged"
@@ -116,11 +115,8 @@
                             <DataTemplate x:Key="WindowSectionTemplate">
                                 <windowSection:Section />
                             </DataTemplate>
-                            <DataTemplate x:Key="ClaudeSectionTemplate">
-                                <claudeSection:Section />
-                            </DataTemplate>
-                            <DataTemplate x:Key="CodexSectionTemplate">
-                                <codexSection:Section />
+                            <DataTemplate x:Key="UsageSectionTemplate">
+                                <usageSection:Section />
                             </DataTemplate>
                         </ItemsControl.Resources>
                         <ItemsControl.ItemTemplateSelector>
@@ -132,8 +128,7 @@
                                 NetworkTemplate="{StaticResource NetworkSectionTemplate}"
                                 TimeTemplate="{StaticResource TimeSectionTemplate}"
                                 WindowTemplate="{StaticResource WindowSectionTemplate}"
-                                ClaudeTemplate="{StaticResource ClaudeSectionTemplate}"
-                                CodexTemplate="{StaticResource CodexSectionTemplate}" />
+                                UsageTemplate="{StaticResource UsageSectionTemplate}" />
                         </ItemsControl.ItemTemplateSelector>
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>

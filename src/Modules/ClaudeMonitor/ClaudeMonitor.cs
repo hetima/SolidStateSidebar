@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -8,26 +9,11 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using SSS.Core;
+using SSS.Module.UsageMonitor;
 
 namespace SSS.Module.ClaudeMonitor
 {
-    public class ClaudeUsageMetric : BaseMetric
-    {
-        public ClaudeUsageMetric(MetricKey key, string label)
-            : base(key, DataType.Dynamic, label)
-        {
-            Text = "-";
-        }
-
-
-        public override bool IsNumeric => false;
-
-        public override void Update() { }
-
-        public void SetText(string? value) => Text = value;
-    }
-
-    public class ClaudeMonitor : BaseMonitor
+    public class ClaudeMonitor : UsageMonitorBase
     {
         private static readonly string CredentialsPath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
@@ -38,133 +24,49 @@ namespace SSS.Module.ClaudeMonitor
         private const string ClientId = "9d1c250a-e61b-44d9-88ed-5944d1962f5e";
         private const string BetaHeader = "oauth-2025-04-20";
 
-        private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(10) };
         private static readonly SemaphoreSlim _lock = new(1, 1);
 
-        private Timer? _timer;
-        private ResetTimeDisplay _shortDisplay = ResetTimeDisplay.Countdown;
-        private ResetTimeDisplay _longDisplay  = ResetTimeDisplay.Countdown;
-
-        public ClaudeMonitor() : base("claude", "Claude", false)
+        public ClaudeMonitor() : base("claude", "Claude", "claude.svg")
         {
             Metrics =
             [
-                new ClaudeUsageMetric(MetricKey.Claude5h, "5h"),
-                new ClaudeUsageMetric(MetricKey.Claude1w, "1w"),
+                new UsageMetric(MetricKey.Claude5h, "5h"),
+                new UsageMetric(MetricKey.Claude1w, "1w"),
             ];
         }
 
-
-        protected override void Dispose(bool disposing)
+        protected override async Task RefreshAsync(ResetTimeDisplay shortDisplay, ResetTimeDisplay longDisplay)
         {
-            if (disposing) _timer?.Dispose();
-            base.Dispose(disposing);
+            var token = await GetValidAccessTokenAsync();
+            if (string.IsNullOrEmpty(token)) { SetAll("Error"); return; }
+
+            var request = new HttpRequestMessage(HttpMethod.Get, UsageEndpoint);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            request.Headers.Add("anthropic-beta", BetaHeader);
+
+            var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode) { SetAll("Error"); return; }
+
+            var json = await response.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+
+            Metric(0).SetText(FormatWindow(root, "five_hour", isWeekly: false, shortDisplay));
+            Metric(1).SetText(FormatWindow(root, "seven_day", isWeekly: true,  longDisplay));
         }
 
-        /// <summary>
-        /// ロード時に呼ぶ。初回即時実行 + 定期タイマーを設定する。
-        /// </summary>
-        public void StartAutoRefresh(AutoRefreshInterval interval, ResetTimeDisplay shortDisplay, ResetTimeDisplay longDisplay)
-        {
-            _shortDisplay = shortDisplay;
-            _longDisplay  = longDisplay;
-
-            _timer?.Dispose();
-
-            int ms = interval switch
-            {
-                AutoRefreshInterval.OneMin  => 60_000,
-                AutoRefreshInterval.FiveMin => 300_000,
-                AutoRefreshInterval.TenMin  => 600_000,
-                _                           => Timeout.Infinite
-            };
-
-            // 初回は即時実行
-            ManualRefresh(shortDisplay, longDisplay);
-
-            if (ms != Timeout.Infinite)
-                _timer = new Timer(_ => ManualRefresh(_shortDisplay, _longDisplay), null, ms, ms);
-        }
-
-        /// <summary>
-        /// 手動更新：Claude API から使用量を取得してメトリクスを更新する。
-        /// </summary>
-        public void ManualRefresh(ResetTimeDisplay shortDisplay, ResetTimeDisplay longDisplay)
-        {
-            if (Metrics is not { Length: >= 2 }) return;
-            if (Metrics[0] is not ClaudeUsageMetric metric5h) return;
-            if (Metrics[1] is not ClaudeUsageMetric metric1w) return;
-
-            metric5h.SetText("Loading...");
-            metric1w.SetText("Loading...");
-
-            Task.Run(async () =>
-            {
-                try
-                {
-                    var token = await GetValidAccessTokenAsync();
-                    if (string.IsNullOrEmpty(token)) { metric5h.SetText("Error"); metric1w.SetText("Error"); return; }
-
-                    var request = new HttpRequestMessage(HttpMethod.Get, UsageEndpoint);
-                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                    request.Headers.Add("anthropic-beta", BetaHeader);
-
-                    var response = await _http.SendAsync(request);
-                    if (!response.IsSuccessStatusCode) { metric5h.SetText("Error"); metric1w.SetText("Error"); return; }
-
-                    var json = await response.Content.ReadAsStringAsync();
-                    using var doc = JsonDocument.Parse(json);
-                    var root = doc.RootElement;
-
-                    metric5h.SetText(FormatWindow(root, "five_hour", isWeekly: false, shortDisplay));
-                    metric1w.SetText(FormatWindow(root, "seven_day", isWeekly: true,  longDisplay));
-                }
-                catch
-                {
-                    metric5h.SetText("Error");
-                    metric1w.SetText("Error");
-                }
-            });
-        }
-
-        /// <summary>
-        /// utilization と resets_at を整形する。例: "50% (2h30m)" / "50% (6d)"
-        /// </summary>
+        /// <summary>utilization と resets_at を整形する。</summary>
         private static string FormatWindow(JsonElement root, string key, bool isWeekly, ResetTimeDisplay display)
         {
             if (!root.TryGetProperty(key, out var win) || win.ValueKind == JsonValueKind.Null)
                 return "-";
 
             double util = win.TryGetProperty("utilization", out var u) ? u.GetDouble() : 0;
-            string reset = "";
-            if (win.TryGetProperty("resets_at", out var ra) &&
-                DateTimeOffset.TryParse(ra.GetString(), out var dt))
-            {
-                var local = dt.LocalDateTime;
-                reset = display == ResetTimeDisplay.Absolute
-                    ? FormatAbsolute(local, isWeekly)
-                    : FormatCountdown(local, isWeekly);
-                reset = $" ({reset})";
-            }
+            DateTime? resetAt = win.TryGetProperty("resets_at", out var ra) &&
+                                DateTimeOffset.TryParse(ra.GetString(), out var dt)
+                ? dt.LocalDateTime : null;
 
-            return $"{util:0}%{reset}";
-        }
-
-        private static string FormatAbsolute(DateTime resetAt, bool isWeekly)
-        {
-            var remaining = resetAt - DateTime.Now;
-            return isWeekly && remaining.TotalHours >= 24
-                ? $"{resetAt:M/d}"
-                : $"{resetAt:HH:mm}";
-        }
-
-        private static string FormatCountdown(DateTime resetAt, bool isWeekly)
-        {
-            var remaining = resetAt - DateTime.Now;
-            if (remaining <= TimeSpan.Zero) return "0:00";
-            if (isWeekly && remaining.TotalHours >= 24)
-                return $"{(int)remaining.TotalDays}d";
-            return $"{(int)remaining.TotalHours}:{remaining.Minutes:00}";
+            return FormatUsage(util, resetAt, isWeekly, display);
         }
 
         /// <summary>
@@ -189,7 +91,7 @@ namespace SSS.Module.ClaudeMonitor
                     refreshToken = oauthEl.TryGetProperty("refreshToken", out var rt) ? rt.GetString() : null;
                     expiresAt    = oauthEl.TryGetProperty("expiresAt",    out var ea) ? ea.GetInt64()  : 0;
                 }
-                catch { return null; }
+                catch (Exception ex) { Debug.WriteLine(ex); return null; }
 
                 if (accessToken is null) return null;
 
@@ -212,7 +114,7 @@ namespace SSS.Module.ClaudeMonitor
                     File.WriteAllText(CredentialsPath,
                         rawNode.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
                 }
-                catch { /* 書き込み失敗は無視 */ }
+                catch (Exception ex) { Debug.WriteLine(ex); /* 書き込み失敗は無視 */ }
 
                 return newToken.AccessToken;
             }
@@ -233,7 +135,7 @@ namespace SSS.Module.ClaudeMonitor
                     refresh_token = refreshToken,
                     client_id     = ClientId
                 });
-                var response = await _http.SendAsync(new HttpRequestMessage(HttpMethod.Post, TokenUrl)
+                var response = await Http.SendAsync(new HttpRequestMessage(HttpMethod.Post, TokenUrl)
                 {
                     Content = new StringContent(body, Encoding.UTF8, "application/json")
                 });
@@ -250,7 +152,7 @@ namespace SSS.Module.ClaudeMonitor
                 string? newRefresh = root.TryGetProperty("refresh_token", out var rt) ? rt.GetString() : null;
                 return new RefreshResult(at.GetString()!, expiresAt, newRefresh);
             }
-            catch { return null; }
+            catch (Exception ex) { Debug.WriteLine(ex); return null; }
         }
 
         public static iMonitor[] GetInstances()

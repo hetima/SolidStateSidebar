@@ -1,4 +1,4 @@
-<UserControl x:Class="SSS.Module.CodexMonitor.Section"
+<UserControl x:Class="SSS.Module.UsageMonitor.Section"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -13,7 +13,7 @@
         <!-- カスタムヘッダー：アイコン + ラベル + 更新ボタン -->
         <StackPanel x:Name="HeaderPanel" Style="{StaticResource ModuleTitle}">
             <Image x:Name="IconImage" Style="{StaticResource AppIconImage}" />
-            <Label Content="Codex" Style="{StaticResource AppTitle}"
+            <Label Content="{Binding Path=Title, Mode=OneWay}" Style="{StaticResource AppTitle}"
                    Foreground="{Binding Source={x:Static core:Settings.Instance}, Path=FontColor, Mode=OneWay}" />
             <Button x:Name="RefreshButton" Click="RefreshButton_Click"
                     Style="{StaticResource IconButton}"

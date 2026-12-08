@@ -1,36 +1,16 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
-using System.Threading;
 using System.Threading.Tasks;
 using SSS.Core;
+using SSS.Module.UsageMonitor;
 
 namespace SSS.Module.CodexMonitor
 {
-    public class CodexUsageMetric : BaseMetric
-    {
-        public CodexUsageMetric(MetricKey key, string label)
-            : base(key, DataType.Dynamic, label)
-        {
-            Text = "-";
-        }
-
-        public override bool IsNumeric => false;
-
-        public override void Update() { }
-
-        public void SetText(string? value) => Text = value;
-
-        /// <summary>ラベル（左側テキスト）を動的に変更する</summary>
-        public void SetLabel(string value)
-        {
-            CustomLabel = value;
-        }
-    }
-
-    public class CodexMonitor : BaseMonitor
+    public class CodexMonitor : UsageMonitorBase
     {
         private static readonly string AuthPath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
@@ -39,101 +19,41 @@ namespace SSS.Module.CodexMonitor
         private const string UsageEndpoint = "https://chatgpt.com/backend-api/wham/usage";
         private const string CreditsEndpoint = "https://chatgpt.com/backend-api/wham/rate-limit-reset-credits";
 
-        private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(10) };
-
-        private Timer? _timer;
-        private ResetTimeDisplay _shortDisplay = ResetTimeDisplay.Countdown;
-        private ResetTimeDisplay _longDisplay  = ResetTimeDisplay.Countdown;
-        public CodexMonitor(bool showResetCredits) : base("codex", "Codex", false)
+        public CodexMonitor(bool showResetCredits) : base("codex", "Codex", "codex.svg")
         {
-
             var metrics = new System.Collections.Generic.List<iMetric>
             {
-                new CodexUsageMetric(MetricKey.Codex5h, "5h"),
-                new CodexUsageMetric(MetricKey.Codex1w, "1w"),
+                new UsageMetric(MetricKey.Codex5h, "5h"),
+                new UsageMetric(MetricKey.Codex1w, "1w"),
             };
             if (showResetCredits)
-                metrics.Add(new CodexUsageMetric(MetricKey.CodexCredits, "-"));
+                metrics.Add(new UsageMetric(MetricKey.CodexCredits, "-"));
 
             Metrics = [.. metrics];
         }
 
-
-        protected override void Dispose(bool disposing)
+        protected override async Task RefreshAsync(ResetTimeDisplay shortDisplay, ResetTimeDisplay longDisplay)
         {
-            if (disposing) _timer?.Dispose();
-            base.Dispose(disposing);
-        }
+            var token = TryGetAccessToken();
+            if (string.IsNullOrEmpty(token)) { SetAll("Error"); return; }
 
-        /// <summary>
-        /// ロード時に呼ぶ。初回即時実行 + 定期タイマーを設定する。
-        /// </summary>
-        public void StartAutoRefresh(AutoRefreshInterval interval, ResetTimeDisplay shortDisplay, ResetTimeDisplay longDisplay)
-        {
-            _shortDisplay = shortDisplay;
-            _longDisplay  = longDisplay;
+            var request = new HttpRequestMessage(HttpMethod.Get, UsageEndpoint);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-            _timer?.Dispose();
+            var response = await Http.SendAsync(request);
+            if (!response.IsSuccessStatusCode) { SetAll("Error"); return; }
 
-            int ms = interval switch
-            {
-                AutoRefreshInterval.OneMin  => 60_000,
-                AutoRefreshInterval.FiveMin => 300_000,
-                AutoRefreshInterval.TenMin  => 600_000,
-                _                           => Timeout.Infinite
-            };
+            var json = await response.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
 
-            ManualRefresh(shortDisplay, longDisplay);
+            if (!root.TryGetProperty("rate_limit", out var rl)) { SetAll("Error"); return; }
 
-            if (ms != Timeout.Infinite)
-                _timer = new Timer(_ => ManualRefresh(_shortDisplay, _longDisplay), null, ms, ms);
-        }
+            Metric(0).SetText(FormatWindow(rl, "primary_window",   isWeekly: false, shortDisplay));
+            Metric(1).SetText(FormatWindow(rl, "secondary_window", isWeekly: true,  longDisplay));
 
-        /// <summary>
-        /// 手動更新：Codex API から使用量を取得してメトリクスを更新する。
-        /// </summary>
-        public void ManualRefresh(ResetTimeDisplay shortDisplay, ResetTimeDisplay longDisplay)
-        {
-            if (Metrics is not { Length: >= 2 }) return;
-            if (Metrics[0] is not CodexUsageMetric metric5h) return;
-            if (Metrics[1] is not CodexUsageMetric metric1w) return;
-            var metricCredits = (Metrics.Length >= 3) ? Metrics[2] as CodexUsageMetric : null;
-
-            metric5h.SetText("Loading...");
-            metric1w.SetText("Loading...");
-            metricCredits?.SetText("Loading...");
-
-            Task.Run(async () =>
-            {
-                try
-                {
-                    var token = TryGetAccessToken();
-                    if (string.IsNullOrEmpty(token)) { metric5h.SetText("Error"); metric1w.SetText("Error"); metricCredits?.SetText("Error"); return; }
-
-                    var request = new HttpRequestMessage(HttpMethod.Get, UsageEndpoint);
-                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-
-                    var response = await _http.SendAsync(request);
-                    if (!response.IsSuccessStatusCode) { metric5h.SetText("Error"); metric1w.SetText("Error"); metricCredits?.SetText("Error"); return; }
-
-                    var json = await response.Content.ReadAsStringAsync();
-                    using var doc = JsonDocument.Parse(json);
-                    var root = doc.RootElement;
-
-                    if (!root.TryGetProperty("rate_limit", out var rl)) { metric5h.SetText("Error"); metric1w.SetText("Error"); metricCredits?.SetText("Error"); return; }
-
-                    metric5h.SetText(FormatWindow(rl, "primary_window",   isWeekly: false, shortDisplay));
-                    metric1w.SetText(FormatWindow(rl, "secondary_window", isWeekly: true,  longDisplay));
-
-                    if (metricCredits != null)
-                        await RefreshResetCreditsAsync(token, metricCredits);
-                }
-                catch
-                {
-                    metric5h.SetText("Error");
-                    metric1w.SetText("Error");
-                }
-            });
+            if (Metrics!.Length >= 3)
+                await RefreshResetCreditsAsync(token, Metric(2));
         }
 
         /// <summary>
@@ -145,7 +65,6 @@ namespace SSS.Module.CodexMonitor
                 return "-";
 
             double pct = win.TryGetProperty("used_percent", out var u) ? u.GetDouble() : 0;
-            string reset = "";
 
             // 5h枠が未使用の場合も1% 5時間後の時刻が返ってくるので別のプロパティを調べる
             if (!isWeekly &&
@@ -157,57 +76,24 @@ namespace SSS.Module.CodexMonitor
                 return $"{0}%";
             }
 
-            if (win.TryGetProperty("reset_at", out var ra) && ra.TryGetInt64(out var epoch))
-            {
-                var dt = DateTimeOffset.FromUnixTimeSeconds(epoch).LocalDateTime;
-                reset = display == ResetTimeDisplay.Absolute
-                    ? FormatAbsolute(dt, isWeekly)
-                    : FormatCountdown(dt, isWeekly);
-                reset = $" ({reset})";
-            }
+            DateTime? resetAt = win.TryGetProperty("reset_at", out var ra) && ra.TryGetInt64(out var epoch)
+                ? DateTimeOffset.FromUnixTimeSeconds(epoch).LocalDateTime : null;
 
-            return $"{pct:0}%{reset}";
-        }
-
-        private static string FormatAbsolute(DateTime resetAt, bool isWeekly)
-        {
-            var remaining = resetAt - DateTime.Now;
-            return isWeekly && remaining.TotalHours >= 24
-                ? $"{resetAt:M/d}"
-                : $"{resetAt:HH:mm}";
-        }
-
-        private static string FormatCountdown(DateTime resetAt, bool isWeekly)
-        {
-            var remaining = resetAt - DateTime.Now;
-            if (remaining <= TimeSpan.Zero) return "0:00";
-            if (isWeekly && remaining.TotalHours >= 24)
-                return $"{(int)remaining.TotalDays}d";
-            return $"{(int)remaining.TotalHours}:{remaining.Minutes:00}";
-        }
-
-        /// <summary>クレジット有効期限の残り時間を表示する。24h以上は日数、未満は時:分</summary>
-        private static string FormatCreditsExpiry(DateTime expiresAt)
-        {
-            var remaining = expiresAt - DateTime.Now;
-            if (remaining <= TimeSpan.Zero) return "0:00";
-            if (remaining.TotalHours >= 24)
-                return $"{(int)remaining.TotalDays}d";
-            return $"{(int)remaining.TotalHours}:{remaining.Minutes:00}";
+            return FormatUsage(pct, resetAt, isWeekly, display);
         }
 
         /// <summary>
         /// rate-limit-reset-credits API を叩き、available な codex_rate_limits クレジットの件数と
         /// 直近の expires_at をメトリクスに反映する。
         /// </summary>
-        private static async Task RefreshResetCreditsAsync(string token, CodexUsageMetric metric)
+        private static async Task RefreshResetCreditsAsync(string token, UsageMetric metric)
         {
             try
             {
                 var request = new HttpRequestMessage(HttpMethod.Get, CreditsEndpoint);
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
-                var response = await _http.SendAsync(request);
+                var response = await Http.SendAsync(request);
                 if (!response.IsSuccessStatusCode) { metric.SetLabel("-"); metric.SetText("Error"); return; }
 
                 var json = await response.Content.ReadAsStringAsync();
@@ -236,10 +122,11 @@ namespace SSS.Module.CodexMonitor
                 }
 
                 metric.SetLabel("x" + count.ToString());
-                metric.SetText(nearest.HasValue ? FormatCreditsExpiry(nearest.Value.LocalDateTime) : "-");
+                metric.SetText(nearest.HasValue ? FormatCountdown(nearest.Value.LocalDateTime, isWeekly: true) : "-");
             }
-            catch
+            catch (Exception ex)
             {
+                Debug.WriteLine(ex);
                 metric.SetLabel("-");
                 metric.SetText("Error");
             }
@@ -258,7 +145,7 @@ namespace SSS.Module.CodexMonitor
                        tokens.TryGetProperty("access_token", out var t)
                     ? t.GetString() : null;
             }
-            catch { return null; }
+            catch (Exception ex) { Debug.WriteLine(ex); return null; }
         }
 
         public static iMonitor[] GetInstances(bool showResetCredits = false)

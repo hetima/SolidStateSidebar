@@ -19,9 +19,7 @@ namespace SSS.Converters
 
         public DataTemplate? WindowTemplate { get; set; }
 
-        public DataTemplate? ClaudeTemplate { get; set; }
-
-        public DataTemplate? CodexTemplate { get; set; }
+        public DataTemplate? UsageTemplate { get; set; }
 
         public override DataTemplate? SelectTemplate(object item, DependencyObject container)
         {
@@ -36,8 +34,7 @@ namespace SSS.Converters
                     Core.MonitorType.Network => NetworkTemplate,
                     Core.MonitorType.Time => TimeTemplate,
                     Core.MonitorType.Window => WindowTemplate,
-                    Core.MonitorType.Claude => ClaudeTemplate,
-                    Core.MonitorType.Codex => CodexTemplate,
+                    Core.MonitorType.Claude or Core.MonitorType.Codex => UsageTemplate,
                     _ => null
                 };
             }
