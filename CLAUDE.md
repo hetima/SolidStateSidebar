@@ -4,7 +4,7 @@
 
 Windows 10/11 向けのデスクトップサイドバーアプリ。CPU・RAM・GPU・ネットワーク・ドライブ・時計・アプリウィンドウに加え、Claude / Codex / Gemini の有料プラン使用量をリアルタイム監視して表示する。SidebarDiagnostics の後継。
 
-- **言語/FW:** C# / .NET 10 / WPF
+- **言語/FW:** C# / .NET 9 / WPF
 - **バージョン:** 0.9.5 (開発中)
 - **ライセンス:** GPLv3
 - **配布:** GitHub Releases（ポータブル zip）/ Scoop（`hetima/scoop-bucket`）
@@ -16,7 +16,7 @@ dotnet build SolidStateSidebar.sln
 dotnet build -c Release
 ```
 
-実行ファイルは `bin/Debug(Release)/net10.0-windows/` に生成。インストーラなし・ポータブル。
+実行ファイルは `bin/Debug(Release)/net9.0-windows/` に生成。インストーラなし・ポータブル。
 
 ## アーキテクチャ
 
@@ -116,7 +116,7 @@ Modules/XxxMonitor/
 
 ## 注意事項
 
-- **プラットフォーム:** Windows 専用（Win32 P/Invoke 使用、`net10.0-windows`）
+- **プラットフォーム:** Windows 専用（Win32 P/Invoke 使用、`net9.0-windows`）
 - **実行権限:** 一部センサー取得に管理者権限が必要な場合あり（app.manifest 参照）。全ハードウェア情報の取得には PawnIO が必要
 - **名前空間:** ルートは `SSS`（`SolidStateSidebar` の略）
 - **国際化:** 11言語以上対応（`src/Resources/Strings.*.resx`）。文字列追加時は全 resx への反映が必要

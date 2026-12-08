@@ -36,16 +36,16 @@ This application does not include an installer. Simply extract and place it in a
 C:\Users\YOURNAME\AppData\Local\Programs\SolidStateSidebar
 ```
 
-The .NET 10 Desktop Runtime is required to run this application. If it is not installed, install it from [here](https://dotnet.microsoft.com/download/dotnet/10.0) or run the following command:
+The .NET 9 Desktop Runtime is required to run this application. If it is not installed, install it from [here](https://dotnet.microsoft.com/download/dotnet/9.0) or run the following command:
 
 ```
-winget install Microsoft.DotNet.DesktopRuntime.10
+winget install Microsoft.DotNet.DesktopRuntime.9
 ```
 
 [PawnIO](https://pawnio.eu/) is required to retrieve all hardware information. Install from official site or run the following command:
 
 ```
-winget install namazso.PawnIO
+winget install namazso.PawnIO
 ```
 
 The Gemini monitor shows your Google Antigravity quota. It needs the [Antigravity CLI](https://antigravity.google/docs/getting-started/) (`agy` 1.5.22 or later), signed in with your Google account.
@@ -63,7 +63,7 @@ GNU General Public License v3.0
 
 ### Info
 
-Written in C#, .NET10, WPF, built with Visual Studio 2026.
+Written in C#, .NET 9, WPF, built with Visual Studio 2026.
 
 This software is based on [SidebarDiagnostics](https://github.com/ArcadeRenegade/SidebarDiagnostics)
 
