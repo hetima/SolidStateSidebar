@@ -74,6 +74,7 @@
   <ItemGroup>
     <EmbeddedResource Include="src/Resources/claude.svg" />
     <EmbeddedResource Include="src/Resources/codex.svg" />
+    <EmbeddedResource Include="src/Resources/gemini.svg" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="src/Resources/Sidebar.ico" />

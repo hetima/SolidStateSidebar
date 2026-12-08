@@ -266,6 +266,7 @@ namespace SSS.Models
                         SSS.Module.WindowMonitor.Data => "WindowMonitor",
                         SSS.Module.ClaudeMonitor.Data => "ClaudeMonitor",
                         SSS.Module.CodexMonitor.Data => "CodexMonitor",
+                        SSS.Module.GeminiMonitor.Data => "GeminiMonitor",
                         _ => throw new InvalidOperationException("Unknown module data type")
                     }, m
                 ))

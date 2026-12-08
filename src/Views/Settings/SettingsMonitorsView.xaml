@@ -16,6 +16,7 @@
              xmlns:moduleWindow="clr-namespace:SSS.Module.WindowMonitor"
              xmlns:moduleClaude="clr-namespace:SSS.Module.ClaudeMonitor"
              xmlns:moduleCodex="clr-namespace:SSS.Module.CodexMonitor"
+             xmlns:moduleGemini="clr-namespace:SSS.Module.GeminiMonitor"
              mc:Ignorable="d">
     <UserControl.Resources>
         <!-- Monitor-specific setting panel DataTemplates -->
@@ -46,6 +47,9 @@
         <DataTemplate x:Key="CodexSettingsTemplate">
             <moduleCodex:SettingPanel />
         </DataTemplate>
+        <DataTemplate x:Key="GeminiSettingsTemplate">
+            <moduleGemini:SettingPanel />
+        </DataTemplate>
 
         <conv:MonitorConfigTemplateSelector x:Key="MonitorConfigTemplateSelector"
             CpuTemplate="{StaticResource CpuSettingsTemplate}"
@@ -56,7 +60,8 @@
             TimeTemplate="{StaticResource TimeSettingsTemplate}"
             WindowTemplate="{StaticResource WindowSettingsTemplate}"
             ClaudeTemplate="{StaticResource ClaudeSettingsTemplate}"
-            CodexTemplate="{StaticResource CodexSettingsTemplate}" />
+            CodexTemplate="{StaticResource CodexSettingsTemplate}"
+            GeminiTemplate="{StaticResource GeminiSettingsTemplate}" />
     </UserControl.Resources>
     <StackPanel Style="{StaticResource VerticalPanel}">
         <StackPanel Style="{StaticResource SettingTitle}">

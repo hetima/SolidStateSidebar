@@ -34,7 +34,7 @@ namespace SSS.Converters
                     Core.MonitorType.Network => NetworkTemplate,
                     Core.MonitorType.Time => TimeTemplate,
                     Core.MonitorType.Window => WindowTemplate,
-                    Core.MonitorType.Claude or Core.MonitorType.Codex => UsageTemplate,
+                    Core.MonitorType.Claude or Core.MonitorType.Codex or Core.MonitorType.Gemini => UsageTemplate,
                     _ => null
                 };
             }

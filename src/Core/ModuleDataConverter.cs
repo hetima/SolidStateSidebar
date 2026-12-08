@@ -18,7 +18,8 @@ namespace SSS.Core
             { "TimeMonitor", typeof(Module.TimeMonitor.Data) },
             { "WindowMonitor", typeof(Module.WindowMonitor.Data) },
             { "ClaudeMonitor", typeof(Module.ClaudeMonitor.Data) },
-            { "CodexMonitor", typeof(Module.CodexMonitor.Data) }
+            { "CodexMonitor", typeof(Module.CodexMonitor.Data) },
+            { "GeminiMonitor", typeof(Module.GeminiMonitor.Data) }
         };
 
         public override Dictionary<string, IModuleData> ReadJson(JsonReader reader, Type objectType, Dictionary<string, IModuleData>? existingValue, bool hasExistingValue, JsonSerializer serializer)
@@ -78,7 +79,8 @@ namespace SSS.Core
                 { "TimeMonitor", Module.TimeMonitor.Data.Default },
                 { "WindowMonitor", Module.WindowMonitor.Data.Default },
                 { "ClaudeMonitor", Module.ClaudeMonitor.Data.Default },
-                { "CodexMonitor", Module.CodexMonitor.Data.Default }
+                { "CodexMonitor", Module.CodexMonitor.Data.Default },
+                { "GeminiMonitor", Module.GeminiMonitor.Data.Default }
             };
         }
     }

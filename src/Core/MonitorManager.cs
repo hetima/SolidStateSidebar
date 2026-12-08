@@ -10,6 +10,7 @@ using TimeData = SSS.Module.TimeMonitor.Data;
 using WindowData = SSS.Module.WindowMonitor.Data;
 using ClaudeData = SSS.Module.ClaudeMonitor.Data;
 using CodexData = SSS.Module.CodexMonitor.Data;
+using GeminiData = SSS.Module.GeminiMonitor.Data;
 using UsageModuleData = SSS.Module.UsageMonitor.UsageModuleData;
 
 namespace SSS.Core
@@ -48,6 +49,7 @@ namespace SSS.Core
                     "WindowMonitor" => WindowPanel(m.Value),
                     "ClaudeMonitor" => ClaudePanel(m.Value),
                     "CodexMonitor" => CodexPanel(m.Value),
+                    "GeminiMonitor" => GeminiPanel(m.Value),
                     _ => null
                 })
                 .Where(p => p != null)
@@ -106,6 +108,7 @@ namespace SSS.Core
                 case MonitorType.Window:
                 case MonitorType.Claude:
                 case MonitorType.Codex:
+                case MonitorType.Gemini:
                     return [];
 
                 default:
@@ -301,6 +304,9 @@ namespace SSS.Core
             var d = (CodexData)data;
             return UsagePanel(MonitorType.Codex, d, SSS.Module.CodexMonitor.CodexMonitor.GetInstances(d.ShowResetCredits));
         }
+
+        private MonitorPanel GeminiPanel(IModuleData data)
+            => UsagePanel(MonitorType.Gemini, (GeminiData)data, SSS.Module.GeminiMonitor.GeminiMonitor.GetInstances());
 
         private static MonitorPanel UsagePanel(MonitorType type, UsageModuleData d, iMonitor[] monitors)
         {

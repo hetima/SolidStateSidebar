@@ -13,7 +13,8 @@ namespace SSS.Core
         Time,
         Window,
         Claude,
-        Codex
+        Codex,
+        Gemini
     }
 
     [Serializable]
@@ -65,7 +66,9 @@ namespace SSS.Core
         Claude1w     = 71,
         Codex5h      = 72,
         Codex1w      = 73,
-        CodexCredits = 74
+        CodexCredits = 74,
+        Gemini5h     = 75,
+        Gemini1w     = 76
     }
 
     public enum ResetTimeDisplay : byte

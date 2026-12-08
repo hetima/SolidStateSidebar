@@ -2,7 +2,7 @@
 
 ## プロジェクト概要
 
-Windows 10/11 向けのデスクトップサイドバーアプリ。CPU・RAM・GPU・ネットワーク・ドライブ・時計・アプリウィンドウに加え、Claude / Codex の有料プラン使用量をリアルタイム監視して表示する。SidebarDiagnostics の後継。
+Windows 10/11 向けのデスクトップサイドバーアプリ。CPU・RAM・GPU・ネットワーク・ドライブ・時計・アプリウィンドウに加え、Claude / Codex / Gemini の有料プラン使用量をリアルタイム監視して表示する。SidebarDiagnostics の後継。
 
 - **言語/FW:** C# / .NET 10 / WPF
 - **バージョン:** 0.9.5 (開発中)
@@ -59,7 +59,7 @@ Modules/XxxMonitor/
   SettingPanel.xaml   # 設定ダイアログのタブ
 ```
 
-モジュール一覧：CPU / RAM / GPU / Network / Drive / Time / Window / Claude / Codex
+モジュール一覧：CPU / RAM / GPU / Network / Drive / Time / Window / Claude / Codex / Gemini
 
 **命名の注意:** ドライブモジュールはフォルダ名が `Modules/DriveMonitor/` だが、名前空間は `SSS.Module.HdMonitor`、設定キーは `"HdMonitor"`、列挙値は `MonitorType.HD`。混在しているので grep 時に注意。
 
@@ -68,7 +68,9 @@ Modules/XxxMonitor/
 - **WindowMonitor:** 指定アプリのウィンドウ一覧を `EnumWindows` で取得・表示。固定スロット方式（`MaxDisplayCount` 個の `WindowItem` を使い回す）。プロセス名/アイコンを 30 分ごとに世代交代キャッシュ。フォアグラウンド変更フック（`UpdateFromHook`）と定期更新を併用。マウスポインタがサイドバー上にある間は一覧更新を停止（`IsPointerOnSidebar`）。`ScrollToSwitch` 有効時はサイドバー上のホイール操作でウィンドウを順送り切替（`TryScrollSwitch`、`Sidebar.xaml.cs` の `PreviewMouseWheel` から `MonitorManager.TryHandleWindowScrollSwitch` 経由）。
 - **ClaudeMonitor:** `~/.claude/.credentials.json` の OAuth トークンで `api.anthropic.com/api/oauth/usage` を叩き、5h/1w の使用率とリセット時刻を表示。トークン期限切れ時は自動リフレッシュし credentials.json に書き戻す。
 - **CodexMonitor:** `~/.codex/auth.json` の access_token で `chatgpt.com/backend-api/wham/usage` を叩く。トークンリフレッシュは未実装（読み取りのみ）。
-- 両者とも `AutoRefreshInterval`（Manual/1min/5min/10min）のタイマー駆動で、ハードウェアセンサー系の更新ループとは独立。表示は `ResetTimeDisplay`（Countdown/Absolute）で切替。セクションアイコンは埋め込み SVG（`claude.svg`/`codex.svg`）を `EmbeddedSvg.Extract` で LocalAppData に展開して使用。
+- **GeminiMonitor:** 公式 Antigravity CLI の `agy usage --json` を実行して Gemini の週次枠・5h 枠を表示（枠がないプランでは "-"）。Google の認証情報は読まない。本アプリは管理者権限で動くため、`agy` は必ず `Utilities/UnelevatedProcess.cs` で昇格を外して起動する。JSON 形式は非公開仕様。
+- 使用量モニターは `Modules/UsageMonitor/`（`UsageMonitorBase` / `UsageModuleData` / 共通 `Section.xaml`）を共有する。
+- いずれも `AutoRefreshInterval`（Manual/1min/5min/10min）のタイマー駆動で、ハードウェアセンサー系の更新ループとは独立。表示は `ResetTimeDisplay`（Countdown/Absolute）で切替。セクションアイコンは埋め込み SVG（`claude.svg`/`codex.svg`/`gemini.svg`）を `EmbeddedSvg.Extract` で LocalAppData に展開して使用。
 
 ### MVVM パターン
 
@@ -81,7 +83,7 @@ Modules/XxxMonitor/
 - 保存先: `%LocalAppData%\SolidStateSidebar\settings.json`
 - `Settings` シングルトン（Newtonsoft.Json でシリアライズ）
 - 各モジュールの `Data.cs` が `IModuleData` を実装
-- モジュール設定は `ModuleDataConverter.cs` のキー→型マップ（`"CpuMonitor"` 〜 `"CodexMonitor"`）でデシリアライズされる。新モジュール追加時はここにも登録が必要
+- モジュール設定は `ModuleDataConverter.cs` のキー→型マップ（`"CpuMonitor"` 〜 `"GeminiMonitor"`）でデシリアライズされる。新モジュール追加時はここにも登録が必要
 - セクションヘッダー表示は `SectionHeaderStyle`（Default / Small / None / NoIcon）
 
 ## 主要依存ライブラリ
@@ -106,6 +108,9 @@ Modules/XxxMonitor/
 7. `ModuleDataConverter.cs` のキー→型マップと `Default` 辞書に登録
 8. `MonitorPanelTemplateSelector` / `MonitorConfigTemplateSelector` にテンプレート追加
 9. `SettingsMonitorsView.xaml` に設定タブを追加
+10. `SettingsModel.cs` の保存時の型→キー対応に追加（漏れると設定保存時に例外）
+
+使用量モニターは `UsageMonitorBase` と `UsageModuleData` を継承すれば `Section.xaml` は不要。
 
 参考実装：外部 API 系モジュールは `Modules/ClaudeMonitor/`、ハードウェア系は `Modules/CpuMonitor/` が雛形になる。
 
@@ -120,10 +125,10 @@ Modules/XxxMonitor/
 
 ## 既知の懸念・潜在的なバグ
 
-- **ClaudeMonitor のトークン書き戻し競合:** `~/.claude/.credentials.json` は Claude Code 本体も読み書きするファイル。本アプリがリフレッシュ後に書き戻す際、Claude Code 側の更新と競合する可能性がある。特にリフレッシュ成功後の書き戻しが失敗した場合（catch で無視している）、サーバー側で旧 refresh_token が無効化されていると Claude Code のログインが切れる恐れがある（[ClaudeMonitor.cs:212-223](src/Modules/ClaudeMonitor/ClaudeMonitor.cs#L212-L223)）
+- **ClaudeMonitor のトークン書き戻し競合:** `~/.claude/.credentials.json` は Claude Code 本体も読み書きするファイル。本アプリがリフレッシュ後に書き戻す際、Claude Code 側の更新と競合する可能性がある。特にリフレッシュ成功後の書き戻しが失敗した場合（catch で無視している）、サーバー側で旧 refresh_token が無効化されていると Claude Code のログインが切れる恐れがある（`ClaudeMonitor.GetValidAccessTokenAsync`）
 - **CodexMonitor はトークンリフレッシュ未実装:** `auth.json` の access_token が期限切れになると Codex CLI で再認証するまで "Error" 表示が続く
-- **カウントダウン表示の鮮度:** Claude/Codex の残り時間表示（Countdown）は API 取得時にしか再計算されない。`AutoRefresh = Manual` だと表示が古いまま残る
-- **バックグラウンドスレッドからの SetText:** Claude/Codex の `ManualRefresh` は `Task.Run` 内から `Text` を更新し PropertyChanged を発火する。単純なスカラーバインディングなので WPF が自動マーシャリングするが、コレクション変更を伴う拡張をする場合は Dispatcher 経由にすること
+- **カウントダウン表示の鮮度:** 使用量モニターの残り時間表示（Countdown）は API 取得時にしか再計算されない。`AutoRefresh = Manual` だと表示が古いまま残る
+- **バックグラウンドスレッドからの SetText:** 使用量モニターの `ManualRefresh` は `Task.Run` 内から `Text` を更新し PropertyChanged を発火する。単純なスカラーバインディングなので WPF が自動マーシャリングするが、コレクション変更を伴う拡張をする場合は Dispatcher 経由にすること
 - **WindowMonitor のスクロール切替の起点:** `_lastSwitchedHwnd` が一覧に見つからない場合 index 0 起点になるため、最前面ウィンドウと切替起点がずれることがある（[WindowMonitor.cs:126-130](src/Modules/WindowMonitor/WindowMonitor.cs#L126-L130)）
 - **`_lastSwitchedHwnd` の破棄位置:** `RefreshWindows` 内のコメント（[WindowMonitor.cs:230](src/Modules/WindowMonitor/WindowMonitor.cs#L230)）にある通り、破棄タイミングは「対象アプリ設定を空にした直後」等の分岐では再検討の余地がある
-- **static HttpClient:** Claude/Codex の `HttpClient` は `PooledConnectionLifetime` 未設定のため、長時間稼働中に DNS 変更を拾わない可能性（常駐アプリなので留意）
+- **static HttpClient:** `UsageMonitorBase` の `HttpClient` は `PooledConnectionLifetime` 未設定のため、長時間稼働中に DNS 変更を拾わない可能性（常駐アプリなので留意）
