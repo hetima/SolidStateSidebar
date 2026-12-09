@@ -34,6 +34,18 @@ namespace SSS {
             }
         }
 
+        public static string AiUsage {
+            get {
+                return ResourceManager.GetString("AiUsage", resourceCulture);
+            }
+        }
+
+        public static string SettingsResetTimeHidden {
+            get {
+                return ResourceManager.GetString("SettingsResetTimeHidden", resourceCulture);
+            }
+        }
+
         public static string AppName {
             get {
                 return ResourceManager.GetString("AppName", resourceCulture);
@@ -229,6 +241,18 @@ namespace SSS {
         public static string CPUVoltageLabel {
             get {
                 return ResourceManager.GetString("CPUVoltageLabel", resourceCulture);
+            }
+        }
+
+        public static string CPUPower {
+            get {
+                return ResourceManager.GetString("CPUPower", resourceCulture);
+            }
+        }
+
+        public static string CPUPowerLabel {
+            get {
+                return ResourceManager.GetString("CPUPowerLabel", resourceCulture);
             }
         }
 
@@ -442,6 +466,18 @@ namespace SSS {
             }
         }
 
+        public static string GPUPower {
+            get {
+                return ResourceManager.GetString("GPUPower", resourceCulture);
+            }
+        }
+
+        public static string GPUPowerLabel {
+            get {
+                return ResourceManager.GetString("GPUPowerLabel", resourceCulture);
+            }
+        }
+
         public static string GPUTemp {
             get {
                 return ResourceManager.GetString("GPUTemp", resourceCulture);
@@ -475,6 +511,30 @@ namespace SSS {
         public static string GPUVRAMLoadLabel {
             get {
                 return ResourceManager.GetString("GPUVRAMLoadLabel", resourceCulture);
+            }
+        }
+
+        public static string GPUVRAMFree {
+            get {
+                return ResourceManager.GetString("GPUVRAMFree", resourceCulture);
+            }
+        }
+
+        public static string GPUVRAMFreeLabel {
+            get {
+                return ResourceManager.GetString("GPUVRAMFreeLabel", resourceCulture);
+            }
+        }
+
+        public static string GPUVRAMUsed {
+            get {
+                return ResourceManager.GetString("GPUVRAMUsed", resourceCulture);
+            }
+        }
+
+        public static string GPUVRAMUsedLabel {
+            get {
+                return ResourceManager.GetString("GPUVRAMUsedLabel", resourceCulture);
             }
         }
 

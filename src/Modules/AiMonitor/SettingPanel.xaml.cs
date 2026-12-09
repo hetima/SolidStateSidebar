@@ -1,6 +1,6 @@
 using System.Windows.Controls;
 
-namespace SSS.Module.ClaudeMonitor
+namespace SSS.Module.AiMonitor
 {
     public partial class SettingPanel : UserControl
     {

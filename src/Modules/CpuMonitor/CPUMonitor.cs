@@ -89,7 +89,7 @@ namespace SSS.Module.CpuMonitor
 
                 if (_tempSensor != null)
                 {
-                    _sensorList.Add(new OHMMetric(_tempSensor, MetricKey.CPUTemp, DataType.Celcius, null, roundAll, tempAlert, (useFahrenheit ? CelciusToFahrenheit.Instance : null)));
+                    _sensorList.Add(new OHMMetric(_tempSensor, MetricKey.CPUTemp, DataType.Celsius, null, roundAll, tempAlert, (useFahrenheit ? CelsiusToFahrenheit.Instance : null)));
                 }
             }
 
@@ -105,6 +105,16 @@ namespace SSS.Module.CpuMonitor
                 if (_fanSensor != null)
                 {
                     _sensorList.Add(new OHMMetric(_fanSensor, MetricKey.CPUFan, DataType.RPM, null, roundAll));
+                }
+            }
+
+            if (metrics.IsEnabled(MetricKey.CPUPower))
+            {
+                ISensor? _powerSensor = FindSensor(Hardware!.Sensors, s => s.SensorType == SensorType.Power && s.Name.Contains("Package"));
+
+                if (_powerSensor != null)
+                {
+                    _sensorList.Add(new OHMMetric(_powerSensor, MetricKey.CPUPower, DataType.Watt, null, roundAll));
                 }
             }
 

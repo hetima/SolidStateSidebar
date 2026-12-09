@@ -201,7 +201,7 @@
   </data>
 
   <data name="CPUFanLabel" xml:space="preserve">
-    <value> Fan</value>
+    <value>Fan</value>
     <comment>Short label for CPU fan metric</comment>
   </data>
 
@@ -276,7 +276,7 @@
   </data>
 
   <data name="DriveWriteLabel" xml:space="preserve">
-    <value>Writ</value>
+    <value>Write</value>
     <comment>Short label for drive write metric</comment>
   </data>
 
@@ -306,7 +306,7 @@
   </data>
 
   <data name="GPUFanLabel" xml:space="preserve">
-    <value>    </value>
+    <value>Fan</value>
     <comment>Short label for GPU voltage metric</comment>
   </data>
 
@@ -330,6 +330,26 @@
     <comment>Short label for GPU voltage metric</comment>
   </data>
 
+  <data name="GPUPower" xml:space="preserve">
+    <value>Power</value>
+    <comment>Full name for GPU power metric</comment>
+  </data>
+
+  <data name="GPUPowerLabel" xml:space="preserve">
+    <value>Power</value>
+    <comment>Short label for GPU power metric</comment>
+  </data>
+
+  <data name="CPUPower" xml:space="preserve">
+    <value>Power</value>
+    <comment>Full name for CPU power metric</comment>
+  </data>
+
+  <data name="CPUPowerLabel" xml:space="preserve">
+    <value>Power</value>
+    <comment>Short label for CPU power metric</comment>
+  </data>
+
   <data name="GPUVRAMClock" xml:space="preserve">
     <value>VRAM Clock</value>
     <comment>Full name for GPU VRAM clock metric</comment>
@@ -350,13 +370,33 @@
     <comment>Short label for GPU VRAM load metric</comment>
   </data>
 
+  <data name="GPUVRAMFree" xml:space="preserve">
+    <value>VRAM Free</value>
+    <comment>Full name for GPU VRAM free metric</comment>
+  </data>
+
+  <data name="GPUVRAMFreeLabel" xml:space="preserve">
+    <value>VRAM Free</value>
+    <comment>Short label for GPU VRAM free metric</comment>
+  </data>
+
+	<data name="GPUVRAMUsed" xml:space="preserve">
+    <value>VRAM Used</value>
+    <comment>Full name for GPU VRAM used metric</comment>
+  </data>
+
+  <data name="GPUVRAMUsedLabel" xml:space="preserve">
+    <value>VRAM Used</value>
+    <comment>Short label for GPU VRAM used metric</comment>
+  </data>
+
   <data name="NetworkIn" xml:space="preserve">
     <value>Bandwidth In</value>
     <comment>Full name for network in metric</comment>
   </data>
 
   <data name="NetworkInLabel" xml:space="preserve">
-    <value> In</value>
+    <value>In</value>
     <comment>Short label for network in metric</comment>
   </data>
 
@@ -1495,4 +1535,10 @@
     <value>Display the expiration date of the reset credit.</value>
   </data>
 
+  <data name="AiUsage" xml:space="preserve">
+    <value>AI Usage</value>
+  </data>
+  <data name="SettingsResetTimeHidden" xml:space="preserve">
+    <value>Hidden</value>
+  </data>
 </root>

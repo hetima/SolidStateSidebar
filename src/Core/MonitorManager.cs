@@ -8,8 +8,7 @@ using HdData = SSS.Module.HdMonitor.Data;
 using NetData = SSS.Module.NetworkMonitor.Data;
 using TimeData = SSS.Module.TimeMonitor.Data;
 using WindowData = SSS.Module.WindowMonitor.Data;
-using ClaudeData = SSS.Module.ClaudeMonitor.Data;
-using CodexData = SSS.Module.CodexMonitor.Data;
+using AiData = SSS.Module.AiMonitor.Data;
 
 namespace SSS.Core
 {
@@ -45,8 +44,7 @@ namespace SSS.Core
                     "NetworkMonitor" => NetworkPanel(m.Value),
                     "TimeMonitor" => TimePanel(m.Value),
                     "WindowMonitor" => WindowPanel(m.Value),
-                    "ClaudeMonitor" => ClaudePanel(m.Value),
-                    "CodexMonitor" => CodexPanel(m.Value),
+                    "AiMonitor" => AiPanel(m.Value),
                     _ => null
                 })
                 .Where(p => p != null)
@@ -103,9 +101,10 @@ namespace SSS.Core
                     return SSS.Module.TimeMonitor.ClockMonitor.GetHardware().ToArray();
 
                 case MonitorType.Window:
-                case MonitorType.Claude:
-                case MonitorType.Codex:
                     return [];
+
+                case MonitorType.AI:
+                    return SSS.Module.AiMonitor.AiMonitor.GetHardware().ToArray();
 
                 default:
                     throw new ArgumentException("Invalid MonitorType.");
@@ -292,30 +291,14 @@ namespace SSS.Core
             return panel;
         }
 
-        private MonitorPanel ClaudePanel(IModuleData data)
+        private MonitorPanel AiPanel(IModuleData data)
         {
-            var d = (ClaudeData)data;
+            var d = (AiData)data;
             var panel = new MonitorPanel(
-                MonitorType.Claude,
-                "Claude",
-                null,
-                SSS.Module.ClaudeMonitor.ClaudeMonitor.GetInstances()
-                );
-            panel.SectionHeaderStyle = d.SectionHeaderStyle;
-            panel.ShortResetDisplay   = d.ShortResetDisplay;
-            panel.LongResetDisplay    = d.LongResetDisplay;
-            panel.AutoRefresh         = d.AutoRefresh;
-            return panel;
-        }
-
-        private MonitorPanel CodexPanel(IModuleData data)
-        {
-            var d = (CodexData)data;
-            var panel = new MonitorPanel(
-                MonitorType.Codex,
-                "Codex",
-                null,
-                SSS.Module.CodexMonitor.CodexMonitor.GetInstances(d.ShowResetCredits)
+                MonitorType.AI,
+                MonitorType.AI.GetDescription(),
+                SSS.Utilities.EmbeddedSvg.Extract("ai.svg", "ai.svg"),
+                SSS.Module.AiMonitor.AiMonitor.GetInstances(d.Hardware, d.ShowResetCredits)
                 );
             panel.SectionHeaderStyle = d.SectionHeaderStyle;
             panel.ShortResetDisplay   = d.ShortResetDisplay;

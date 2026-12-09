@@ -1292,4 +1292,10 @@
     <value>リセットクレジットの期限を表示</value>
   </data>
 
+  <data name="AiUsage" xml:space="preserve">
+    <value>AI使用量</value>
+  </data>
+  <data name="SettingsResetTimeHidden" xml:space="preserve">
+    <value>非表示</value>
+  </data>
 </root>

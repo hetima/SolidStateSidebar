@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>SSS</RootNamespace>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net9.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <UseWPF>true</UseWPF>
@@ -72,8 +72,10 @@
     <Resource Include="src/Resources/Settings.ico" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="src/Resources/ai.svg" />
     <EmbeddedResource Include="src/Resources/claude.svg" />
     <EmbeddedResource Include="src/Resources/codex.svg" />
+    <EmbeddedResource Include="src/Resources/gemini.svg" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="src/Resources/Sidebar.ico" />

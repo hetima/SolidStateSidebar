@@ -1252,4 +1252,10 @@
     <value>Display the expiration date of the reset credit.</value>
   </data>
 
+  <data name="AiUsage" xml:space="preserve">
+    <value>AI 用量</value>
+  </data>
+  <data name="SettingsResetTimeHidden" xml:space="preserve">
+    <value>隐藏</value>
+  </data>
 </root>

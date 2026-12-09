@@ -17,8 +17,7 @@ namespace SSS.Core
             { "NetworkMonitor", typeof(Module.NetworkMonitor.Data) },
             { "TimeMonitor", typeof(Module.TimeMonitor.Data) },
             { "WindowMonitor", typeof(Module.WindowMonitor.Data) },
-            { "ClaudeMonitor", typeof(Module.ClaudeMonitor.Data) },
-            { "CodexMonitor", typeof(Module.CodexMonitor.Data) }
+            { "AiMonitor", typeof(Module.AiMonitor.Data) }
         };
 
         public override Dictionary<string, IModuleData> ReadJson(JsonReader reader, Type objectType, Dictionary<string, IModuleData>? existingValue, bool hasExistingValue, JsonSerializer serializer)
@@ -41,6 +40,16 @@ namespace SSS.Core
                     {
                         result[property.Name] = data;
                     }
+                }
+            }
+
+            // 旧 Claude / Codex / Gemini の個別設定は AiMonitor に統合して引き継ぐ
+            if (!result.ContainsKey("AiMonitor"))
+            {
+                var migrated = Module.AiMonitor.Data.FromLegacy(obj, serializer);
+                if (migrated != null)
+                {
+                    result["AiMonitor"] = migrated;
                 }
             }
 
@@ -77,8 +86,7 @@ namespace SSS.Core
                 { "NetworkMonitor", Module.NetworkMonitor.Data.Default },
                 { "TimeMonitor", Module.TimeMonitor.Data.Default },
                 { "WindowMonitor", Module.WindowMonitor.Data.Default },
-                { "ClaudeMonitor", Module.ClaudeMonitor.Data.Default },
-                { "CodexMonitor", Module.CodexMonitor.Data.Default }
+                { "AiMonitor", Module.AiMonitor.Data.Default }
             };
         }
     }

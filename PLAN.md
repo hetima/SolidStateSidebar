@@ -143,16 +143,20 @@ SidebarDiagnostics フォーク由来の技術的負債を段階的に解消す�
 
 最も新しいコードだが最も重複が濃い。今後この種の「外部 API 使用量」モジュールが増える可能性が高いため早めに統合する。
 
-- [ ] `src/Modules/UsageMonitor/`（または `Core/`）に共通基盤を抽出:
+- [x] `src/Modules/UsageMonitor/`（または `Core/`）に共通基盤を抽出:
   - `UsageMonitorBase : BaseMonitor` — タイマー管理（`StartAutoRefresh` / `Dispose`）、`ManualRefresh` の Loading→取得→SetText フロー、`FormatAbsolute` / `FormatCountdown` / 「util% (reset)」整形。派生クラスは「トークン取得」と「JSON→(使用率, リセット時刻) 抽出」だけを実装する。
   - `UsageMetric`（現 `ClaudeUsageMetric` / `CodexUsageMetric` を統合）。
   - `UsageModuleData` — 共通の `AutoRefresh` / `ShortResetDisplay` / `LongResetDisplay` / `SectionHeaderStyle` を持つ基底 Data。**JSON キーと設定キー（`"ClaudeMonitor"` / `"CodexMonitor"`）は変えない。**
-- [ ] `Section.xaml(.cs)` を共通 UserControl 化（SVG ファイル名とモニター型をパラメータ化）。
-- [ ] あわせて `catch { }` を `catch (Exception ex)` + `Debug.WriteLine` に変更し、メトリクスの "Error" 表示にカテゴリを付けられる余地を作る（例: 認証ファイルなし→ "No auth"、HTTP 失敗→ "Error"）。表示文言の変更は最小限に。
+- [x] `Section.xaml(.cs)` を共通 UserControl 化（SVG ファイル名とモニター型をパラメータ化）。
+- [x] あわせて `catch { }` を `catch (Exception ex)` + `Debug.WriteLine` に変更し、メトリクスの "Error" 表示にカテゴリを付けられる余地を作る（例: 認証ファイルなし→ "No auth"、HTTP 失敗→ "Error"）。表示文言の変更は最小限に。
 
-**検証:** ビルド + 実機で Claude/Codex 両方の取得・手動更新・自動更新間隔変更・Countdown/Absolute 切替を確認。旧 settings.json の読み込み互換も確認。
+**検証:** ビルド警告0。旧ビルドと新ビルドで Data の既定値・保存済み設定の読み込み・Clone・使用量の整形結果が一致することを確認。**実機確認は未実施**（Claude/Codex の取得・手動更新・自動更新間隔変更・Countdown/Absolute 切替・ヘッダー表示）。
 
 **リスク:** ClaudeMonitor のトークンリフレッシュ（credentials.json 書き戻し）は Claude 固有なので基底に持ち込まない。
+
+---
+
+**追記:** その後、Claude / Codex / Gemini は単一モジュール `Modules/AiMonitor/` に統合した（上記の `UsageMonitor/` は廃止。設定キーは `"AiMonitor"` に移行）。
 
 ---
 

@@ -37,7 +37,7 @@ namespace SSS.Core
                     return [HardwareType.Memory];
 
                 case MonitorType.GPU:
-                    return [HardwareType.GpuNvidia, HardwareType.GpuAmd];
+                    return [HardwareType.GpuNvidia, HardwareType.GpuAmd, HardwareType.GpuIntel];
 
                 default:
                     throw new ArgumentException("Invalid MonitorType.");
@@ -69,6 +69,9 @@ namespace SSS.Core
                 case MonitorType.Window:
                     return Strings.Window;
 
+                case MonitorType.AI:
+                    return Strings.AiUsage;
+
                 default:
                     return "???";
             }
@@ -95,6 +98,9 @@ namespace SSS.Core
 
                 case MetricKey.CPUCoreLoad:
                     return Strings.CPUCoreLoad;
+
+                case MetricKey.CPUPower:
+                    return Strings.CPUPower;
 
                 case MetricKey.RAMClock:
                     return Strings.RAMClock;
@@ -123,6 +129,12 @@ namespace SSS.Core
                 case MetricKey.GPUVRAMLoad:
                     return Strings.GPUVRAMLoad;
 
+                case MetricKey.GPUVRAMFree:
+                    return Strings.GPUVRAMFree;
+
+                case MetricKey.GPUVRAMUsed:
+                    return Strings.GPUVRAMUsed;
+
                 case MetricKey.GPUVoltage:
                     return Strings.GPUVoltage;
 
@@ -131,6 +143,9 @@ namespace SSS.Core
 
                 case MetricKey.GPUFan:
                     return Strings.GPUFan;
+
+                case MetricKey.GPUPower:
+                    return Strings.GPUPower;
 
                 case MetricKey.NetworkIP:
                     return Strings.NetworkIP;
@@ -195,6 +210,9 @@ namespace SSS.Core
                 case MetricKey.CPUCoreLoad:
                     return Strings.CPUCoreLoadLabel;
 
+                case MetricKey.CPUPower:
+                    return Strings.CPUPowerLabel;
+
                 case MetricKey.RAMClock:
                     return Strings.RAMClockLabel;
 
@@ -222,6 +240,12 @@ namespace SSS.Core
                 case MetricKey.GPUVRAMLoad:
                     return Strings.GPUVRAMLoadLabel;
 
+                case MetricKey.GPUVRAMFree:
+                    return Strings.GPUVRAMFreeLabel;
+
+                case MetricKey.GPUVRAMUsed:
+                    return Strings.GPUVRAMUsedLabel;
+
                 case MetricKey.GPUVoltage:
                     return Strings.GPUVoltageLabel;
 
@@ -230,6 +254,9 @@ namespace SSS.Core
 
                 case MetricKey.GPUFan:
                     return Strings.GPUFanLabel;
+
+                case MetricKey.GPUPower:
+                    return Strings.GPUPowerLabel;
 
                 case MetricKey.NetworkIP:
                     return Strings.NetworkIPLabel;
@@ -333,17 +360,20 @@ namespace SSS.Core
                 case DataType.Voltage:
                     return " V";
 
+                case DataType.Watt:
+                    return " W";
+
                 case DataType.Percent:
                     return "%";
 
                 case DataType.RPM:
                     return " RPM";
 
-                case DataType.Celcius:
-                    return " C";
+                case DataType.Celsius:
+                    return "° C";
 
                 case DataType.Fahrenheit:
-                    return " F";
+                    return "° F";
 
                 case DataType.IP:
                     return string.Empty;

@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+- Claude and Codex monitors are replaced by a single AI Usage monitor that detects the services on your PC (existing settings are carried over; refresh interval, time format and header style are now shared)
+- AI Usage monitor: the 5h and 1w rows can be hidden, and the "Small" header style now shrinks the title
+- AI Usage monitor: added Gemini, showing the Google Antigravity quota (requires the Antigravity CLI `agy`)
+
 ## [0.9.7] - 2026-06-29
 - Hotkeys have been revamped (The previous settings have been reset)
 - Window Cycle hotkey (Only available when Window Monitor is enabled)

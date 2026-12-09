@@ -241,6 +241,7 @@ namespace SSS.Converters
                 {
                     Core.ResetTimeDisplay.Countdown => Strings.SettingsResetTimeCountdown,
                     Core.ResetTimeDisplay.Absolute  => Strings.SettingsResetTimeAbsolute,
+                    Core.ResetTimeDisplay.Hidden    => Strings.SettingsResetTimeHidden,
                     _ => v.ToString()
                 };
             }

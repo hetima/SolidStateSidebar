@@ -54,10 +54,10 @@ namespace SSS.Module.GpuMonitor
                 }
             }
 
+            static bool IsMemoryData(ISensor s) => (s.SensorType == SensorType.Data || s.SensorType == SensorType.SmallData);
+
             if (metrics.IsEnabled(MetricKey.GPUVRAMLoad))
             {
-                static bool IsMemoryData(ISensor s) => (s.SensorType == SensorType.Data || s.SensorType == SensorType.SmallData);
-
                 ISensor? _memoryUsed = FindSensor(Hardware!.Sensors, s => IsMemoryData(s) && s.Name == "GPU Memory Used");
                 ISensor? _memoryTotal = FindSensor(Hardware!.Sensors, s => IsMemoryData(s) && s.Name == "GPU Memory Total");
 
@@ -77,6 +77,26 @@ namespace SSS.Module.GpuMonitor
                 }
             }
 
+            if (metrics.IsEnabled(MetricKey.GPUVRAMUsed))
+            {
+                ISensor? _memoryUsed = FindSensor(Hardware!.Sensors, s => IsMemoryData(s) && s.Name == "GPU Memory Used");
+
+                if (_memoryUsed != null)
+                {
+                    _sensorList.Add(new OHMMetric(_memoryUsed, MetricKey.GPUVRAMUsed, DataType.Gigabyte, null, roundAll, 0, MBConverter.Instance));
+                }
+            }
+
+            if (metrics.IsEnabled(MetricKey.GPUVRAMFree))
+            {
+                ISensor? _memoryFree = FindSensor(Hardware!.Sensors, s => IsMemoryData(s) && s.Name == "GPU Memory Free");
+
+                if (_memoryFree != null)
+                {
+                    _sensorList.Add(new OHMMetric(_memoryFree, MetricKey.GPUVRAMFree, DataType.Gigabyte, null, roundAll, 0, MBConverter.Instance));
+                }
+            }
+
             if (metrics.IsEnabled(MetricKey.GPUVoltage))
             {
                 ISensor? _voltage = FindSensor(Hardware!.Sensors, s => s.SensorType == SensorType.Voltage && s.Index == 0);
@@ -93,7 +113,7 @@ namespace SSS.Module.GpuMonitor
 
                 if (_tempSensor != null)
                 {
-                    _sensorList.Add(new OHMMetric(_tempSensor, MetricKey.GPUTemp, DataType.Celcius, null, roundAll, tempAlert, (useFahrenheit ? CelciusToFahrenheit.Instance : null)));
+                    _sensorList.Add(new OHMMetric(_tempSensor, MetricKey.GPUTemp, DataType.Celsius, null, roundAll, tempAlert, (useFahrenheit ? CelsiusToFahrenheit.Instance : null)));
                 }
             }
 
@@ -106,6 +126,17 @@ namespace SSS.Module.GpuMonitor
                     _sensorList.Add(new OHMMetric(_fanSensor, MetricKey.GPUFan, DataType.Percent));
                 }
             }
+
+            if (metrics.IsEnabled(MetricKey.GPUPower))
+            {
+                ISensor? _powerSensor = Hardware!.Sensors.Where(s => s.SensorType == SensorType.Power).OrderBy(s => s.Index).FirstOrDefault();
+
+                if (_powerSensor != null)
+                {
+                    _sensorList.Add(new OHMMetric(_powerSensor, MetricKey.GPUPower, DataType.Watt, null, roundAll));
+                }
+            }
+
 
             Metrics = _sensorList.ToArray();
             metrics.ApplyCustomLabels(Metrics);
