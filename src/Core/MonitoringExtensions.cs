@@ -370,10 +370,10 @@ namespace SSS.Core
                     return " RPM";
 
                 case DataType.Celsius:
-                    return "° C";
+                    return " C";
 
                 case DataType.Fahrenheit:
-                    return "° F";
+                    return " F";
 
                 case DataType.IP:
                     return string.Empty;
