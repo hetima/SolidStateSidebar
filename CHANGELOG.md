@@ -1,9 +1,13 @@
 # Changelog
 
-## [Unreleased]
+## [0.9.8] - 2026-12-30
 - Claude and Codex monitors are replaced by a single AI Usage monitor that detects the services on your PC (existing settings are carried over; refresh interval, time format and header style are now shared)
 - AI Usage monitor: the 5h and 1w rows can be hidden, and the "Small" header style now shrinks the title
 - AI Usage monitor: added Gemini, showing the Google Antigravity quota (requires the Antigravity CLI `agy`)
+- Network: fix External IP not showing when network name is renamed
+- Ram: add "show hardware names" for consistency with other monitors
+- GPU: add support for intel GPUs, add Watt & Mem counters
+- CPU: add Watt counter
 
 ## [0.9.7] - 2026-06-29
 - Hotkeys have been revamped (The previous settings have been reset)
